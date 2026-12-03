@@ -316,6 +316,39 @@ jobs:
 `secrets: inherit` in the caller passes them all through; no need to list
 each explicitly.
 
+### Sentry releases
+
+With `sentry-org` set, both deploy workflows create a Sentry release, attach
+commits to it, finalize it and record a deploy:
+
+| Workflow | Release name | Deploy environment |
+| --- | --- | --- |
+| `deploy-production.yaml` | the version tag (`v1.0.0`) | `production` |
+| `deploy-staging.yaml` | `sha-<commit>` | `staging` |
+
+Commits are attached with `set-commits --auto --ignore-missing`, which takes
+the commits between the previous release and this one. Sentry releases
+belong to the organization, not to a project, so for production the
+"previous release" is often a staging release of a feature branch. Once that
+branch is squash-merged, its commit is no longer in the history, and without
+`--ignore-missing` the step fails with *"Could not find the SHA of the
+previous release in the git history"*. With the flag, Sentry attaches the
+last 20 commits instead.
+
+Up to v0.3.0 the production workflow didn't pass `--ignore-missing`. On those
+versions the step fails after `releases new`, so the release exists but isn't
+finalized and has no deploy, and re-running the job fails the same way. The
+image manifest has already been pushed by then; only the optional Flux
+webhook step is skipped. To finish the release by hand, export `SENTRY_URL`,
+`SENTRY_ORG`, `SENTRY_PROJECT` and `SENTRY_AUTH_TOKEN`, then run this from a
+checkout of the release tag:
+
+```sh
+sentry-cli releases set-commits v1.0.0 --auto --ignore-missing   # optional
+sentry-cli releases finalize v1.0.0
+sentry-cli releases deploys v1.0.0 new -e production
+```
+
 ## Versioning
 
 Tag releases (`v1.0.0`, `v1.1.0`, …). Projects pin via `?ref=vX.Y.Z`.

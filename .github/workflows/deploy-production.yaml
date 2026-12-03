@@ -173,7 +173,12 @@ jobs:
         run: |
           curl -sL https://sentry.io/get-cli/ | bash
           sentry-cli releases new "$RELEASE"
-          sentry-cli releases set-commits "$RELEASE" --auto
+          # --ignore-missing: Sentry releases are per organization, so the
+          # "previous release" can be a staging release built from a branch
+          # that was later squash-merged. Its commit is then not in this
+          # history and set-commits would fail; this falls back to the last
+          # 20 commits instead. See "Sentry releases" in the README.
+          sentry-cli releases set-commits "$RELEASE" --auto --ignore-missing
           sentry-cli releases finalize "$RELEASE"
           sentry-cli releases deploys "$RELEASE" new -e production
 
