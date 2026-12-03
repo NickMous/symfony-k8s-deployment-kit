@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.3.1 (2026-12-03)
+
+- The production workflow no longer fails at "Create Sentry release" with
+  "Could not find the SHA of the previous release in the git history". Sentry
+  releases belong to the organization, so the previous release is often a
+  staging release of a branch that has since been squash-merged. Commits are
+  now attached with `--ignore-missing`, as staging already did; when that
+  commit is missing, Sentry attaches the last 20 commits. On 0.3.0 and older
+  the release is created but not finalized, and re-running the job fails the
+  same way. See "Sentry releases" in the README for how to finish such a
+  release by hand.
+
 ## 0.3.0 (2026-11-23)
 
 - New opt-in component `components/scheduler`: a Deployment that runs
