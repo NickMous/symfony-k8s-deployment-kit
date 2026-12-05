@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.2 (2026-12-05)
+
+- Both deploy workflows failed at "Create Sentry release" with
+  `sentry-cli: command not found`: the Sentry installer now installs Sentry
+  CLI v4, which is called `sentry`. The workflows now pin `sentry-cli`
+  2.58.6. The image is built and pushed before that step, but the deploy
+  after it didn't run.
+
 ## 0.3.1 (2026-12-03)
 
 - The production workflow no longer fails at "Create Sentry release" with
