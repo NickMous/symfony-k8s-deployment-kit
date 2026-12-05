@@ -148,7 +148,9 @@ jobs:
           SENTRY_URL: ${{ inputs.sentry-url }}
           RELEASE: sha-${{ github.sha }}
         run: |
-          curl -sL https://sentry.io/get-cli/ | bash
+          # Pinned: the installer's default is now Sentry CLI v4, which is
+          # called `sentry` and has different commands
+          curl -sL https://sentry.io/get-cli/ | SENTRY_CLI_VERSION=2.58.6 bash
           sentry-cli releases new "$RELEASE"
           sentry-cli releases set-commits "$RELEASE" --auto --ignore-missing
           sentry-cli releases finalize "$RELEASE"
