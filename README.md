@@ -72,7 +72,7 @@ projects consuming this template point `app-nginx-image` at the same image:
 images:
   - name: app-nginx-image
     newName: ghcr.io/nickmous/symfony-k8s-deployment-kit
-    newTag: nginx-latest         # or nginx-sha-<commit> for reproducibility
+    newTag: nginx-sha-<commit>   # not nginx-latest: nodes cache it and never pull again
 ```
 
 Projects no longer need to build or maintain their own nginx image. Changes

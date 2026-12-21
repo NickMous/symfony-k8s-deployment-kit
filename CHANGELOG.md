@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- The docs and examples pin the nginx image to an `nginx-sha-*` tag. Nodes
+  cache `nginx-latest` (pull policy `IfNotPresent`) and kept starting the
+  pre-0.4.0 image, which can't run as uid 101.
+
 ## 0.4.0 (2026-12-21)
 
 Read [docs/upgrading-to-0.4.md](docs/upgrading-to-0.4.md) before bumping.

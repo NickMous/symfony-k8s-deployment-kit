@@ -49,14 +49,14 @@ configMapGenerator:
 # Image references — these target the placeholder names used in base/components.
 # app-image:       the project's own Symfony PHP-FPM image (built per-project)
 # app-nginx-image: the shared nginx image built from this template repo;
-#                  pin to a SHA tag for reproducible rollouts.
+#                  pin a SHA tag; nodes cache nginx-latest and never pull it again.
 images:
   - name: app-image
     newName: ghcr.io/nickmous/zcdb
     newTag: latest
   - name: app-nginx-image
     newName: ghcr.io/nickmous/symfony-k8s-deployment-kit
-    newTag: nginx-latest
+    newTag: nginx-sha-c14dce3a67b128144ddeb80b10fa86355ffa6200
 
 labels:
   - pairs:
