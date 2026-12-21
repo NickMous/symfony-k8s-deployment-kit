@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.4 (2026-12-21)
+
+- The nginx image is built on nginx 1.31 (was 1.27).
+- The workflows check out code with `actions/checkout` v7 (was v6).
+
 ## 0.3.3 (2026-12-21)
 
 - `certificate.yaml` is now optional in the staging overlay. When it's
