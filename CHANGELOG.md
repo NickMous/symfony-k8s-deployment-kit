@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.4.0 (2026-12-21)
+
+Read [docs/upgrading-to-0.4.md](docs/upgrading-to-0.4.md) before bumping.
+
+- Every pod runs as non-root and meets the `restricted` Pod Security
+  Standard: the app, messenger and scheduler as 1000, nginx as 101, Postgres
+  as 70 and Redis as 999.
+- nginx listens on 8080 (was 80). Custom nginx server blocks must change too.
+- The nginx image is built on nginx unprivileged.
+- The base adds a NetworkPolicy, `default-ingress`: only pods in the same
+  namespace and Traefik (in `kube-system`) may connect in.
+- Pods no longer mount a service account token.
+
 ## 0.3.4 (2026-12-21)
 
 - The nginx image is built on nginx 1.31 (was 1.27).

@@ -31,11 +31,23 @@ spec:
         app.kubernetes.io/name: app-scheduler
         app.kubernetes.io/component: scheduler
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
       imagePullSecrets:
         - name: image-pull-secret
       initContainers:
         - name: wait-for-app
           image: busybox
+          securityContext: &restricted
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
           command:
             - sh
             - -c
@@ -54,6 +66,7 @@ spec:
 
         - name: cache-warmup
           image: app-image
+          securityContext: *restricted
           workingDir: /app
           command:
             - sh
@@ -76,6 +89,7 @@ spec:
       containers:
         - name: scheduler
           image: app-image
+          securityContext: *restricted
           workingDir: /app
           command:
             - php
