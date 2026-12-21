@@ -2,7 +2,7 @@
 # Dynamic modules must be built against the exact nginx version in the base
 # image, so the builder stage uses the same image and reads its version.
 
-ARG NGINX_IMAGE_TAG=1.27-alpine
+ARG NGINX_IMAGE_TAG=1.31-alpine
 
 FROM nginx:${NGINX_IMAGE_TAG} AS builder
 
