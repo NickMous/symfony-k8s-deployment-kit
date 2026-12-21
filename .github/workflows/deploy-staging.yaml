@@ -80,7 +80,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.branch || github.ref }}
           fetch-depth: 0
@@ -157,7 +157,7 @@ jobs:
           sentry-cli releases deploys "$RELEASE" new -e staging
 
       - name: Checkout fleet-infra repo
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           repository: ${{ inputs.fleet-repo }}
           token: ${{ secrets.FLEET_REPO_TOKEN }}

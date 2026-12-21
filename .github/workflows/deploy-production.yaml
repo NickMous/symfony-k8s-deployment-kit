@@ -68,7 +68,7 @@ jobs:
 
     steps:
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Prepare Docker image name
         id: docker
@@ -125,7 +125,7 @@ jobs:
       # history and remote from the working directory. fetch-depth: 0 so it can
       # resolve the full commit range since the previous release.
       - name: Checkout code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
