@@ -209,6 +209,15 @@ placeholders: `${BRANCH_SLUG}`, `${COMMIT_SHA}`) and `sed`-rewriting domain
 hosts in `ingress.yaml` / `certificate.yaml` from `staging.DOMAIN` to
 `{slug}.staging.DOMAIN`.
 
+`certificate.yaml` is optional. Without it, point the ingress's
+`tls.secretName` at a certificate shared by every branch, such as a
+`*.staging.DOMAIN` wildcard kept in the fleet repo, and drop
+`certificate.yaml` from the generator's `resources:`. Give that secret a name
+that does not end in `-staging-tls`, or the workflow prefixes it with the
+branch slug. A wildcard certificate is also the way to go when the
+`_acme-challenge` names are delegated with a wildcard CNAME: cert-manager 1.22
+and later no longer follow those, so per-branch DNS-01 challenges fail.
+
 Two ways the generated kustomization can find the base + components:
 
 - **Mode A (public template repo):** generator's `resources:` references

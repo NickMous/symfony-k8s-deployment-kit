@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.3 (2026-12-21)
+
+- `certificate.yaml` is now optional in the staging overlay. When it's
+  missing, the staging workflow skips it and removes a branch's old one, so
+  branches can share one certificate, such as a `*.staging.DOMAIN` wildcard
+  kept in the fleet repo. Per-branch certificates fail with cert-manager 1.22
+  and later when the `_acme-challenge` names are delegated with a wildcard
+  CNAME. See "Per-branch staging" in the README.
+
 ## 0.3.2 (2026-12-05)
 
 - Both deploy workflows failed at "Create Sentry release" with

@@ -205,7 +205,12 @@ jobs:
             > "${BRANCH_DIR}/secrets.yaml"
 
           sed "${DOMAIN_SED}${TLS_SED}" "${OVERLAY_DIR}/ingress.yaml" > "${BRANCH_DIR}/ingress.yaml"
-          sed "${DOMAIN_SED}${TLS_SED}" "${OVERLAY_DIR}/certificate.yaml" > "${BRANCH_DIR}/certificate.yaml"
+          # Optional: a shared certificate (e.g. a wildcard in the fleet repo) can serve every branch.
+          if [ -f "${OVERLAY_DIR}/certificate.yaml" ]; then
+            sed "${DOMAIN_SED}${TLS_SED}" "${OVERLAY_DIR}/certificate.yaml" > "${BRANCH_DIR}/certificate.yaml"
+          else
+            rm -f "${BRANCH_DIR}/certificate.yaml"
+          fi
 
           [ -f "${OVERLAY_DIR}/secrets.sops.yaml" ] && cp "${OVERLAY_DIR}/secrets.sops.yaml" "${BRANCH_DIR}/secrets-sops.yaml"
           [ -f "${OVERLAY_DIR}/middlewares.yaml" ] && cp "${OVERLAY_DIR}/middlewares.yaml" "${BRANCH_DIR}/"
