@@ -7,9 +7,12 @@ Standard. Check these before bumping:
   `app-nginx-config` with its own server block must change `listen 80;` to
   `listen 8080;` in the same commit. The Service still listens on 80, so
   ingresses don't change.
-- **nginx image**: the kit's image is now built on nginx unprivileged. Use
-  `nginx-latest` or an `nginx-sha-*` tag built from 0.4.0 or later; an older
-  image can't write its pid file as uid 101.
+- **nginx image**: the kit's image is now built on nginx unprivileged. Pin an
+  `nginx-sha-*` tag built from 0.4.0 or later (the first is
+  `nginx-sha-c14dce3a67b128144ddeb80b10fa86355ffa6200`); an older image can't
+  write its pid file as uid 101. Don't rely on `nginx-latest`: the pull policy
+  for it is `IfNotPresent`, so a node that has it cached keeps starting the
+  old image.
 - **App image runs as uid 1000.** The app, messenger and scheduler pods run as
   1000:1000 with `fsGroup: 1000`. A project image with a different user must
   patch `securityContext.runAsUser` / `runAsGroup`.
