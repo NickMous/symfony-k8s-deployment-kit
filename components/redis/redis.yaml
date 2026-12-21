@@ -60,12 +60,23 @@ spec:
       # Redis 8 only fixes data dir ownership when the dir holds nothing but
       # Redis files, and a new volume always has lost+found. Give the redis
       # group (gid 1000 in the image) write access to the volume instead.
+      automountServiceAccountToken: false
+      # uid 999 is redis in the alpine image.
       securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 1000
         fsGroup: 1000
         fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
       containers:
         - name: redis
           image: redis:8-alpine
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
           args: ["--appendonly", "yes"]
           ports:
             - containerPort: 6379

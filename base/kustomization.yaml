@@ -5,6 +5,7 @@ resources:
   - deployment.yaml
   - service.yaml
   - configmap.yaml
+  - network-policy.yaml
 
 configMapGenerator:
   - name: app-nginx-config

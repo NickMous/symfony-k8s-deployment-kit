@@ -9,7 +9,8 @@ updates here flow into projects on their next ref bump.
 ```
 base/                       # kustomize: always included
   deployment.yaml           # app Deployment (nginx + php-fpm), 4 init containers
-  service.yaml              # app Service
+  service.yaml              # app Service (port 80 -> nginx on 8080)
+  network-policy.yaml       # ingress only from the same namespace and Traefik
   configmap.yaml            # app-config (APP_ENV, TZ, hostnames)
   nginx-default.conf        # nginx server block (X-Accel-Redirect, gzip, brotli)
   kustomization.yaml
@@ -39,6 +40,13 @@ examples/
     deploy-staging.yaml
     cleanup-staging.yaml
 ```
+
+## Security
+
+Every pod runs as non-root and meets the `restricted` Pod Security Standard;
+see [docs/upgrading-to-0.4.md](docs/upgrading-to-0.4.md) for the uids the kit
+assumes. The base's NetworkPolicy only lets pods in the same namespace and
+Traefik connect in.
 
 ## Naming convention
 

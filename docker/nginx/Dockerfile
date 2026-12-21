@@ -1,10 +1,13 @@
-# Custom nginx image with the ngx_brotli dynamic module.
+# Custom nginx image with the ngx_brotli dynamic module, on the unprivileged
+# nginx image (non-root, uid 101, pid and temp files under /tmp).
 # Dynamic modules must be built against the exact nginx version in the base
 # image, so the builder stage uses the same image and reads its version.
 
 ARG NGINX_IMAGE_TAG=1.31-alpine
 
-FROM nginx:${NGINX_IMAGE_TAG} AS builder
+FROM nginxinc/nginx-unprivileged:${NGINX_IMAGE_TAG} AS builder
+
+USER root
 
 RUN apk add --no-cache \
         build-base \
@@ -40,7 +43,9 @@ RUN NGINX_VERSION=$(nginx -v 2>&1 | sed -n 's/^nginx version: nginx\/\(.*\)$/\1/
     && install -m 644 objs/ngx_http_brotli_filter_module.so /tmp/ \
     && install -m 644 objs/ngx_http_brotli_static_module.so /tmp/
 
-FROM nginx:${NGINX_IMAGE_TAG}
+FROM nginxinc/nginx-unprivileged:${NGINX_IMAGE_TAG}
+
+USER root
 
 COPY --from=builder /tmp/ngx_http_brotli_filter_module.so /etc/nginx/modules/
 COPY --from=builder /tmp/ngx_http_brotli_static_module.so /etc/nginx/modules/
@@ -50,4 +55,10 @@ COPY --from=builder /tmp/ngx_http_brotli_static_module.so /etc/nginx/modules/
 RUN printf 'load_module modules/ngx_http_brotli_filter_module.so;\nload_module modules/ngx_http_brotli_static_module.so;\n' \
         | cat - /etc/nginx/nginx.conf > /tmp/nginx.conf \
     && mv /tmp/nginx.conf /etc/nginx/nginx.conf \
-    && nginx -t
+    && chmod 644 /etc/nginx/nginx.conf \
+    && nginx -t \
+    && rm /tmp/nginx.pid
+
+USER 101
+
+EXPOSE 8080
